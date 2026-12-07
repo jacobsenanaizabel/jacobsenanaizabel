@@ -27,9 +27,8 @@ ana@jacobsen:~$ ./menu.sh
 <details>
 <summary><code>[2] $ ls ~/blog --latest</code></summary>
 
-<!-- BLOG-POST-LIST:START -->
-- `2026-12-06` [Orchestrating Claude Code with GitHub Actions: how this blog was rebuilt in 3 days](https://anajacobsen.com/blog/orchestrating-claude-with-github-actions)
-- `2026-12-04` [Hi, stranger](https://anajacobsen.com/blog/hi-stranger)
+<!-- BLOG-POST-LIST:START -->- `2026-12-06` [Orchestrating Claude Code with GitHub Actions: how this blog was rebuilt in 3 days](https://anajacobsen.com/blog/orchestrating-claude-with-github-actions)
+- `2026-12-04` [Ciao, sconosciuto](https://anajacobsen.com/blog/hi-stranger)
 - `2026-12-03` [Moving the cats off the main thread](https://anajacobsen.com/blog/cats-off-the-main-thread)
 <!-- BLOG-POST-LIST:END -->
 
