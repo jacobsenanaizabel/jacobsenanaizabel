@@ -1,4 +1,4 @@
-// Generates assets/terminal.svg: a clean, animated boot-log terminal with a pixel cat.
+// Generates assets/terminal.svg: a clean, animated boot-log terminal with a pixel coffee cup.
 // Run: node scripts/build-terminal.mjs
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -93,61 +93,58 @@ for (const entry of log) {
   y += LINE
 }
 
-// ---- pixel cat: monochrome body, green eyes, orange ears and nose ----
-// K = body, P = inner ear, E = eye, N = nose, . = empty
-const cat = [
-  '.K..........K.',
-  '.KK........KK.',
-  '.KPK......KPK.',
-  '.KKKKKKKKKKKK.',
-  'KKKKKKKKKKKKKK',
-  'KKKEEKKKKEEKKK',
-  'KKKEEKKKKEEKKK',
-  'KKKKKKNNKKKKKK',
-  '.KKKKKKKKKKKK.',
-  '..KKKKKKKKKK..',
-  '..KKKKKKKKKK..',
-  '.KKKKKKKKKKKK.',
-  '.KKKKKKKKKKKK.',
-  '.KKKKKKKKKKKK.',
-  '.KKK.KKKK.KKK.',
+// ---- pixel coffee cup: monochrome cup, orange coffee, rising steam ----
+// K = cup, C = coffee, H = heart (cut out in the background color), . = empty
+const cup = [
+  '..KKKKKKKKKKK...',
+  '..KCCCCCCCCCK...',
+  '..KKKKKKKKKKKKK.',
+  '..KKKKKKKKKKK.K.',
+  '..KKKHKKKHKKK..K',
+  '..KKHHHKHHHKK..K',
+  '..KKHHHHHHHKK.K.',
+  '..KKKHHHHHKKKK..',
+  '..KKKKHHHKKKK...',
+  '...KKKKHKKKK....',
+  '....KKKKKKK.....',
+  'KKKKKKKKKKKKKKKK',
+  '.KKKKKKKKKKKKKK.',
 ]
 const PX = 8
-const catX = W - 14 * PX - 90
-const catY = H - cat.length * PX - 70
-const colors = { K: TEXT, P: ORANGE, E: GREEN, N: ORANGE }
-const body = []
-const eyes = []
-cat.forEach((row, r) =>
+const cupX = W - 16 * PX - 90
+const cupY = H - cup.length * PX - 70
+const colors = { K: TEXT, C: ORANGE, H: BG }
+const cupRects = []
+cup.forEach((row, r) =>
   [...row].forEach((c, col) => {
     if (c === '.') return
-    const rect = `<rect x="${catX + col * PX}" y="${catY + r * PX}" width="${PX}" height="${PX}" fill="${colors[c]}"/>`
-    ;(c === 'E' ? eyes : body).push(rect)
+    cupRects.push(`<rect x="${cupX + col * PX}" y="${cupY + r * PX}" width="${PX}" height="${PX}" fill="${colors[c]}"/>`)
   }),
 )
-const tailBaseX = catX + 13 * PX
-const tailBaseY = catY + 13 * PX
-const tail = [
-  [0, 0],
-  [1, 0],
-  [2, -1],
-  [3, -2],
-  [3, -3],
-  [3, -4],
-  [4, -5],
+// three wisps of steam that rise and fade, one after the other
+const wisp = [
+  [0, -2],
+  [1, -3],
+  [1, -4],
+  [0, -5],
+  [0, -6],
+  [1, -7],
 ]
+const steam = [4, 7, 10]
   .map(
-    ([dx, dy]) =>
-      `<rect x="${tailBaseX + dx * PX}" y="${tailBaseY + dy * PX}" width="${PX}" height="${PX}" fill="${TEXT}"/>`,
+    (col, i) =>
+      `<g class="steam" style="animation-delay:${(i * 0.7).toFixed(1)}s">` +
+      wisp
+        .map(([dx, dy]) => `<rect x="${cupX + (col + dx) * PX}" y="${cupY + dy * PX}" width="${PX}" height="${PX}" fill="${MUTED}"/>`)
+        .join('') +
+      `</g>`,
   )
   .join('')
 
-const catSvg =
+const cupSvg =
   `<g class="show" style="animation-delay:${t.toFixed(2)}s">` +
-  `<g class="tail" style="transform-origin:${tailBaseX}px ${tailBaseY + PX}px">${tail}</g>` +
-  body.join('') +
-  `<g class="eyes" style="transform-origin:0 ${catY + 6 * PX}px">${eyes.join('')}</g>` +
-  `<rect x="${catX - 6}" y="${catY + cat.length * PX}" width="${14 * PX + 12 + 4 * PX}" height="2" fill="${BORDER}"/>` +
+  steam +
+  cupRects.join('') +
   `</g>`
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" role="img" aria-label="Terminal boot log: ana.jacobsen v1.0 ready. Frontend, AI agents, tech lead at Zenklub. Blog at anajacobsen.com">
@@ -158,12 +155,10 @@ text{font-family:ui-monospace,'SF Mono','Cascadia Code',Consolas,'Courier New',m
 @keyframes show{to{opacity:1}}
 .cursor{animation:blink 1.1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.tail{animation:wag 1.4s steps(2) infinite}
-@keyframes wag{50%{transform:rotate(-12deg)}}
-.eyes{animation:blinkeye 4s steps(1) infinite}
-@keyframes blinkeye{0%,92%{transform:scaleY(1)}93%,97%{transform:scaleY(.2)}}
+.steam{opacity:0;animation:steam 2.1s steps(6) infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-${4 * PX}px)}}
 ${css.join('\n')}
-@media (prefers-reduced-motion:reduce){.show{animation-delay:0s!important}.fill{animation:none;transform:none}.cursor,.tail,.eyes{animation:none}}
+@media (prefers-reduced-motion:reduce){.show{animation-delay:0s!important}.fill{animation:none;transform:none}.cursor{animation:none}.steam{animation:none;opacity:.6}}
 </style>
 <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="12" shape-rendering="geometricPrecision" fill="${BG}" stroke="${BORDER}" stroke-width="2"/>
 <path shape-rendering="geometricPrecision" d="M2 13a11 11 0 0 1 11-11h${W - 26}a11 11 0 0 1 11 11v33H2z" fill="${BAR}"/>
@@ -171,7 +166,7 @@ ${css.join('\n')}
 <g shape-rendering="geometricPrecision"><circle cx="26" cy="23" r="7" fill="#ff5f57"/><circle cx="50" cy="23" r="7" fill="#febc2e"/><circle cx="74" cy="23" r="7" fill="#28c840"/></g>
 <text x="${W / 2}" y="28" fill="${MUTED}" text-anchor="middle">ana@jacobsen ~ /profile</text>
 ${parts.join('\n')}
-${catSvg}
+${cupSvg}
 </svg>
 `
 
